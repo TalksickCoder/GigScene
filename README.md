@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GigScene — Go out. Know your cost.
 
-## Getting Started
+Smart door-to-door experience budget planner built for concerts, festivals, college events, road trips, and weekend outings.
 
-First, run the development server:
+## Phase 1 MVP Features
+- **Landing Page (`/`):** Hero, interactive sample budget dashboard (*Wakad → Mumbai Indie Concert* & *College Fest Day Out*), and How It Works.
+- **Trip Setup Wizard (`/plan`):** 9 experience types, manual start/venue entry with optional geolocation, target budget, and 1-click **Auto-fill Starter Estimates** or **Start Blank**.
+- **Saved Trips (`/trips`):** Local browser persistence (`localStorage`) with sample trip restore and delete support.
+- **Door-to-Door Journey Planner (`/trips/[id]`):**
+  - Separate **Outbound** and **Return** planners with late-night safety reminders and **Copy & Reverse Outbound**.
+  - **Cheapest / Balanced / Most Convenient** route comparison tabs.
+  - Add, edit, delete, reorder (Up/Down), duplicate, and insert transfer legs + 1-tap quick-add Indian estimates.
+- **Food, Tickets, Misc & Buffers:** Essential vs. optional toggles, ticket **Already Paid** tracking, non-judgmental **Impulse Spending Buffer**, and protected **Emergency Reserve**.
+- **Budget Dashboard & Analyzer:** Minimum / Expected / Maximum estimates, animated budget meter, smart non-shaming suggestions, weekly savings target, equal group split, and 1-tap copyable summary.
+
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verification Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm test      # Run calculation & template unit tests
+npm run lint  # Run ESLint
+npm run build # Run production TypeScript + Next.js build
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploying to GitHub & Vercel
+1. Create a new empty repository on GitHub (e.g., `gigscene`).
+2. Connect and push your local `main` branch:
+   ```bash
+   git remote add origin https://github.com/<your-username>/gigscene.git
+   git push -u origin main
+   ```
+3. Go to [vercel.com/new](https://vercel.com/new), import your `gigscene` GitHub repository, keep the default Next.js settings, and click **Deploy**.
+   *(No environment variables are required for Phase 1.)*
