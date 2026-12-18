@@ -1,14 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, Check, ChevronDown, X } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, Route, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { TRANSIT_REFERENCE_PRESETS } from "@/data/presets";
-import { getCurrencySymbol } from "@/engine";
+import { formatCurrency, getCurrencySymbol } from "@/engine";
+import type { RouteEstimate } from "@/services/routes";
 import type {
   CurrencyCode,
+  GeoPoint,
   PriceSource,
   Segment,
   TransportMode,
@@ -18,6 +20,9 @@ import { TRANSPORT_MODES } from "./transport-meta";
 export interface SegmentDraft {
   from: string;
   to: string;
+  fromCoords?: GeoPoint;
+  toCoords?: GeoPoint;
+  pathCoords?: [number, number][];
   mode: TransportMode;
   distanceKm: string;
   durationMins: string;
@@ -34,6 +39,9 @@ export function segmentToDraft(segment?: Partial<Segment>): SegmentDraft {
   return {
     from: segment?.from ?? "",
     to: segment?.to ?? "",
+    fromCoords: segment?.fromCoords,
+    toCoords: segment?.toCoords,
+    pathCoords: segment?.pathCoords,
     mode: segment?.mode ?? "auto",
     distanceKm:
       segment?.distanceKm !== undefined ? String(segment.distanceKm) : "",
@@ -70,8 +78,62 @@ export function SegmentForm({
 }: SegmentFormProps) {
   const [draft, setDraft] = useState<SegmentDraft>(initialDraft);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  const [estimating, setEstimating] = useState(false);
+  const [routeHint, setRouteHint] = useState<RouteEstimate | null>(null);
   const [error, setError] = useState<string | null>(null);
   const symbol = getCurrencySymbol(currency);
+
+  const handleAutoEstimateRoute = async () => {
+    if (!draft.from.trim() || !draft.to.trim()) {
+      setError("Enter both 'From' and 'To' first to estimate distance and time.");
+      return;
+    }
+
+    setEstimating(true);
+    setError(null);
+    setRouteHint(null);
+
+    try {
+      const res = await fetch("/api/routes/estimate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: draft.from.trim(),
+          to: draft.to.trim(),
+          mode: draft.mode,
+        }),
+      });
+      const data = (await res.json()) as RouteEstimate & { error?: string };
+
+      if (!res.ok) {
+        setError(data.error || "Could not estimate route right now — enter manually.");
+        setEstimating(false);
+        return;
+      }
+
+      setRouteHint(data);
+      setDraft((prev) => ({
+        ...prev,
+        fromCoords: data.fromPoint,
+        toCoords: data.toPoint,
+        pathCoords: data.pathCoords,
+        distanceKm: String(data.distanceKm),
+        durationMins: String(data.durationMins),
+        estimatedFare:
+          prev.estimatedFare.trim() === ""
+            ? String(data.suggestedFareInr)
+            : prev.estimatedFare,
+        priceSource:
+          prev.estimatedFare.trim() === ""
+            ? "provider_estimate"
+            : prev.priceSource,
+      }));
+    } catch {
+      setError("Network unavailable — enter distance, duration, and fare manually.");
+    } finally {
+      setEstimating(false);
+    }
+  };
 
   const applyPreset = (
     mode: TransportMode,
@@ -160,9 +222,16 @@ export function SegmentForm({
           <Label htmlFor="seg-from">From *</Label>
           <Input
             id="seg-from"
-            placeholder="e.g., Wakad Home"
+            placeholder="e.g., Wakad, Pune"
             value={draft.from}
-            onChange={(e) => setDraft({ ...draft, from: e.target.value })}
+            onChange={(e) =>
+              setDraft({
+                ...draft,
+                from: e.target.value,
+                fromCoords: undefined,
+                pathCoords: undefined,
+              })
+            }
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -171,9 +240,63 @@ export function SegmentForm({
             id="seg-to"
             placeholder="e.g., Pune Railway Station"
             value={draft.to}
-            onChange={(e) => setDraft({ ...draft, to: e.target.value })}
+            onChange={(e) =>
+              setDraft({
+                ...draft,
+                to: e.target.value,
+                toCoords: undefined,
+                pathCoords: undefined,
+              })
+            }
           />
         </div>
+      </div>
+
+      {/* Phase 2 Auto-Estimate Distance & Time */}
+      <div className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            disabled={estimating}
+            onClick={handleAutoEstimateRoute}
+          >
+            <Route className="h-3.5 w-3.5 text-[#C6FF3D]" />
+            {estimating
+              ? "Calculating distance & time..."
+              : "Estimate Distance & Time"}
+          </Button>
+          {draft.distanceKm && (
+            <span className="text-xs text-[#9A9AA3]">
+              {draft.distanceKm} km · {draft.durationMins} mins
+            </span>
+          )}
+        </div>
+
+        {routeHint && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#C6FF3D]/30 bg-[#C6FF3D]/8 px-3.5 py-2.5 text-xs">
+            <span className="text-[#F4F4EF]">
+              {routeHint.fareGuidanceNote}
+              {routeHint.isApproximateFallback ? " (offline math fallback)" : ""}
+            </span>
+            {currency === "INR" && (
+              <button
+                type="button"
+                onClick={() =>
+                  setDraft((prev) => ({
+                    ...prev,
+                    estimatedFare: String(routeHint.suggestedFareInr),
+                    priceSource: "provider_estimate",
+                  }))
+                }
+                className="font-semibold text-[#C6FF3D] hover:underline cursor-pointer"
+              >
+                Use {formatCurrency(routeHint.suggestedFareInr, currency)}
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Mode Selector */}

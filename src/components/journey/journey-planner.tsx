@@ -135,6 +135,9 @@ export function JourneyPlanner({
               ...s,
               from: draft.from.trim(),
               to: draft.to.trim(),
+              fromCoords: draft.fromCoords,
+              toCoords: draft.toCoords,
+              pathCoords: draft.pathCoords,
               mode: draft.mode,
               distanceKm: distance,
               durationMins: Math.max(0, Number(draft.durationMins || 0)),
@@ -155,12 +158,15 @@ export function JourneyPlanner({
 
     if (editor.mode === "add") {
       const newSeg: Segment = {
-        id: `seg-${Date.now()}`,
+        id: createSegmentId("seg"),
         direction,
         alternative: activeAlt,
         sortOrder: activeSegments.length + 1,
         from: draft.from.trim(),
         to: draft.to.trim(),
+        fromCoords: draft.fromCoords,
+        toCoords: draft.toCoords,
+        pathCoords: draft.pathCoords,
         mode: draft.mode,
         distanceKm: distance,
         durationMins: Math.max(0, Number(draft.durationMins || 0)),

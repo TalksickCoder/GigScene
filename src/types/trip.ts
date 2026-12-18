@@ -57,6 +57,12 @@ export type SplitType = "individual" | "equal" | "custom";
 
 export type CurrencyCode = "INR" | "USD" | "EUR" | "GBP";
 
+export interface GeoPoint {
+  lat: number;
+  lon: number;
+  label?: string;
+}
+
 export interface Segment {
   id: string;
   direction: JourneyDirection;
@@ -64,6 +70,9 @@ export interface Segment {
   sortOrder: number;
   from: string;
   to: string;
+  fromCoords?: GeoPoint;
+  toCoords?: GeoPoint;
+  pathCoords?: [number, number][]; // [lat, lon] pairs for map polyline
   mode: TransportMode;
   distanceKm?: number;
   durationMins: number;

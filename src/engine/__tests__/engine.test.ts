@@ -2,6 +2,11 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { SAMPLE_TRIPS } from "../../data/presets.ts";
 import { buildStarterPlan } from "../../data/starterTemplates.ts";
+import {
+  estimateFallbackDurationMins,
+  estimateIndicativeFareInr,
+  haversineDistanceKm,
+} from "../../services/routes/fareGuidance.ts";
 import { calculateTripSummary, formatCurrency } from "../index.ts";
 import type { Trip } from "../../types/trip.ts";
 
@@ -212,6 +217,20 @@ describe("GigScene Calculation Engine", () => {
         );
       }
     }
+  });
+
+  it("estimates Haversine distance, fallback duration, and indicative Indian fares", () => {
+    // Approx Wakad (18.5987, 73.7602) -> Pune Jn (18.5289, 73.8744)
+    const km = haversineDistanceKm(18.5987, 73.7602, 18.5289, 73.8744);
+    assert.ok(km > 10 && km < 18, `Expected ~14km, got ${km}`);
+
+    const mins = estimateFallbackDurationMins(km, "auto");
+    assert.ok(mins >= 25 && mins <= 50);
+
+    const autoFare = estimateIndicativeFareInr(km, "auto");
+    const walkFare = estimateIndicativeFareInr(2, "walking");
+    assert.ok(autoFare.suggestedFareInr > 100);
+    assert.equal(walkFare.suggestedFareInr, 0);
   });
 
   it("formats INR with Indian grouping", () => {
