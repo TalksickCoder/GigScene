@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { getCurrencySymbol } from "@/engine";
+import { detectReadableLocation } from "@/services/location/reverseGeocode";
 import type { CurrencyCode } from "@/types/trip";
 
 export interface TripDetailsValues {
@@ -54,28 +55,17 @@ export function TripDetailsForm({
   const [locLoading, setLocLoading] = useState(false);
   const [showMoreOptions, setShowMoreOptions] = useState(false);
 
-  const handleUseMyLocation = () => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setLocStatus("Location is not supported in this browser. Please type manually.");
-      return;
-    }
-
+  const handleUseMyLocation = async () => {
     setLocLoading(true);
-    setLocStatus(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = pos.coords.latitude.toFixed(4);
-        const lng = pos.coords.longitude.toFixed(4);
-        onChange({ startLocation: `Current location (${lat}, ${lng})` });
-        setLocStatus("Coordinates captured. You can rename this to your neighborhood anytime.");
-        setLocLoading(false);
-      },
-      () => {
-        setLocStatus("Location access declined or unavailable — manual entry works great.");
-        setLocLoading(false);
-      },
-      { timeout: 8000 }
-    );
+    setLocStatus("Looking up your area name...");
+    const result = await detectReadableLocation();
+    if (result.ok) {
+      onChange({ startLocation: result.label });
+      setLocStatus(`Detected "${result.label}" — edit anytime if needed.`);
+    } else {
+      setLocStatus(result.message);
+    }
+    setLocLoading(false);
   };
 
   const lateReturn = isLateNight(values.returnTime);

@@ -3,20 +3,26 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
-import { Compass } from "lucide-react";
+import { Compass, User } from "lucide-react";
 
 function NavLinks() {
   const pathname = usePathname();
   const isTrips = pathname?.startsWith("/trips");
   const isPlan = pathname === "/plan";
+  const isWelcome = pathname === "/welcome";
+  const isLogin = pathname === "/login";
 
   return (
-    <nav className="flex items-center gap-3 sm:gap-5">
+    <nav className="flex items-center gap-2.5 sm:gap-5">
       <Link
-        href="/#example-dashboard"
-        className="hidden text-sm text-[#9A9AA3] transition-colors hover:text-[#F4F4EF] sm:inline"
+        href="/welcome"
+        className={`hidden text-sm transition-colors sm:inline ${
+          isWelcome
+            ? "font-medium text-[#C6FF3D]"
+            : "text-[#9A9AA3] hover:text-[#F4F4EF]"
+        }`}
       >
-        Live Example
+        Guide
       </Link>
       <Link
         href="/trips"
@@ -27,6 +33,17 @@ function NavLinks() {
         }`}
       >
         Saved Trips
+      </Link>
+      <Link
+        href="/login"
+        className={`inline-flex items-center gap-1 text-sm transition-colors ${
+          isLogin
+            ? "font-medium text-[#C6FF3D]"
+            : "text-[#9A9AA3] hover:text-[#F4F4EF]"
+        }`}
+      >
+        <User className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline">Sign in</span>
       </Link>
       <Link
         href="/plan"
@@ -44,18 +61,25 @@ function NavLinks() {
 
 function NavLinksFallback() {
   return (
-    <nav className="flex items-center gap-3 sm:gap-5">
+    <nav className="flex items-center gap-2.5 sm:gap-5">
       <Link
-        href="/#example-dashboard"
+        href="/welcome"
         className="hidden text-sm text-[#9A9AA3] transition-colors hover:text-[#F4F4EF] sm:inline"
       >
-        Live Example
+        Guide
       </Link>
       <Link
         href="/trips"
         className="text-sm text-[#9A9AA3] transition-colors hover:text-[#F4F4EF]"
       >
         Saved Trips
+      </Link>
+      <Link
+        href="/login"
+        className="inline-flex items-center gap-1 text-sm text-[#9A9AA3] transition-colors hover:text-[#F4F4EF]"
+      >
+        <User className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline">Sign in</span>
       </Link>
       <Link
         href="/plan"

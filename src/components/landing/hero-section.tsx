@@ -57,22 +57,30 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.15 }}
-          className="flex flex-wrap items-center gap-3 pt-1"
+          className="flex flex-col gap-3 pt-1"
         >
-          <Link href="/plan">
-            <Button size="lg">
-              Start Planning
-              <ArrowRight className="h-4 w-4" />
+          <div className="flex flex-wrap items-center gap-3">
+            <Link href="/plan">
+              <Button size="lg">
+                Start Planning
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
+            <Button
+              size="lg"
+              variant="secondary"
+              onClick={() => scrollTo("how-it-works")}
+            >
+              Explore Features
+              <ArrowDown className="h-4 w-4" />
             </Button>
-          </Link>
-          <Button
-            size="lg"
-            variant="secondary"
-            onClick={() => scrollTo("how-it-works")}
+          </div>
+          <Link
+            href="/welcome"
+            className="w-fit text-xs text-[#9A9AA3] transition-colors hover:text-[#C6FF3D]"
           >
-            Explore Features
-            <ArrowDown className="h-4 w-4" />
-          </Button>
+            New to GigScene? Take the 30-sec onboarding walkthrough →
+          </Link>
         </motion.div>
       </div>
     </section>

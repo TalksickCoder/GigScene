@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { buildStarterPlan } from "@/data/starterTemplates";
 import { formatCurrency } from "@/engine";
 import { storageProvider } from "@/services/storage/localStorageProvider";
+import { loadUserProfile } from "@/services/storage/profileStorage";
 import type { ExperienceType, Trip } from "@/types/trip";
 import {
   EXPERIENCE_OPTIONS,
@@ -31,23 +32,30 @@ export function TripSetupWizard() {
   const router = useRouter();
   const [step, setStep] = useState<1 | 2>(1);
   const [direction, setDirection] = useState<1 | -1>(1);
-  const [selectedExp, setSelectedExp] = useState<ExperienceOption>(
-    EXPERIENCE_OPTIONS[0]
-  );
-  const [details, setDetails] = useState<TripDetailsValues>({
-    name: "",
-    startLocation: "",
-    venueName: "",
-    venueLocation: "",
-    tripDate: "",
-    arrivalTime: "17:00",
-    returnTime: "23:00",
-    participantCount: 1,
-    budgetLimit: 3000,
-    currency: "INR",
-    ticketAmount: 0,
-    ticketAlreadyPaid: false,
-    useStarterPlan: true,
+  const [selectedExp, setSelectedExp] = useState<ExperienceOption>(() => {
+    const profile = loadUserProfile();
+    return (
+      EXPERIENCE_OPTIONS.find((o) => o.type === profile.favoriteExperience) ??
+      EXPERIENCE_OPTIONS[0]
+    );
+  });
+  const [details, setDetails] = useState<TripDetailsValues>(() => {
+    const profile = loadUserProfile();
+    return {
+      name: "",
+      startLocation: profile.homeLocation || "",
+      venueName: "",
+      venueLocation: "",
+      tripDate: "",
+      arrivalTime: "17:00",
+      returnTime: "23:00",
+      participantCount: 1,
+      budgetLimit: profile.typicalBudget || 3000,
+      currency: profile.defaultCurrency || "INR",
+      ticketAmount: 0,
+      ticketAlreadyPaid: false,
+      useStarterPlan: true,
+    };
   });
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
