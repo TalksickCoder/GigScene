@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${spaceGrotesk.variable} ${inter.variable} h-full dark`}
     >
-      <body className="min-h-full flex flex-col bg-[#0B0B0D] text-[#F4F4EF] antialiased selection:bg-[#C6FF3D] selection:text-[#0B0B0D]">
+      <body className="gig-ambient min-h-full flex flex-col bg-[#0B0B0D] text-[#F4F4EF] antialiased selection:bg-[#C6FF3D] selection:text-[#0B0B0D]">
         <MotionProvider>{children}</MotionProvider>
       </body>
     </html>

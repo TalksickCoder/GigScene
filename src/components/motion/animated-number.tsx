@@ -28,8 +28,8 @@ export function AnimatedCurrency({
     }
 
     const controls = animate(motionVal, value, {
-      duration: 0.35,
-      ease: "easeOut",
+      duration: 0.38,
+      ease: [0.22, 1, 0.36, 1],
       onUpdate: (latest) => setDisplayValue(Math.round(latest)),
     });
 

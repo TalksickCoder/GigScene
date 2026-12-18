@@ -123,7 +123,18 @@ export function TripDashboard({
     ];
 
     try {
-      await navigator.clipboard.writeText(lines.join("\n"));
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(lines.join("\n"));
+      } else {
+        const area = document.createElement("textarea");
+        area.value = lines.join("\n");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        document.body.removeChild(area);
+      }
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -413,15 +424,68 @@ export function TripDashboard({
                 {summary.budgetAnalysis.suggestions.map((tip) => (
                   <div
                     key={tip.id}
-                    className="rounded-xl border border-[#26262C] bg-[#0B0B0D]/70 p-3 leading-relaxed"
+                    className="flex flex-col justify-between gap-2 rounded-xl border border-[#26262C] bg-[#0B0B0D]/70 p-3 leading-relaxed sm:flex-row sm:items-center"
                   >
-                    <p className="font-semibold text-[#F4F4EF]">
-                      {tip.title} · save up to{" "}
-                      <span className="text-[#C6FF3D]">
-                        {formatCurrency(tip.potentialSavings, trip.currency)}
-                      </span>
-                    </p>
-                    <p className="mt-0.5">{tip.detail}</p>
+                    <div>
+                      <p className="font-semibold text-[#F4F4EF]">
+                        {tip.title} · save up to{" "}
+                        <span className="text-[#C6FF3D]">
+                          {formatCurrency(tip.potentialSavings, trip.currency)}
+                        </span>
+                      </p>
+                      <p className="mt-0.5">{tip.detail}</p>
+                    </div>
+
+                    {tip.id === "compare-outbound-cheapest" && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="shrink-0"
+                        onClick={() =>
+                          onUpdateTrip({
+                            ...trip,
+                            activeOutboundAlternative: "cheapest",
+                          })
+                        }
+                      >
+                        Apply Cheapest
+                      </Button>
+                    )}
+                    {tip.id === "compare-return-cheapest" && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="shrink-0"
+                        onClick={() =>
+                          onUpdateTrip({
+                            ...trip,
+                            activeReturnAlternative: "cheapest",
+                          })
+                        }
+                      >
+                        Apply Cheapest
+                      </Button>
+                    )}
+                    {tip.id === "trim-optional-items" && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="shrink-0"
+                        onClick={() => onJumpToTab("food")}
+                      >
+                        Review Food
+                      </Button>
+                    )}
+                    {tip.id === "review-impulse-buffer" && (
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        className="shrink-0"
+                        onClick={() => onJumpToTab("extras")}
+                      >
+                        Adjust Buffer
+                      </Button>
+                    )}
                   </div>
                 ))}
               </CardContent>

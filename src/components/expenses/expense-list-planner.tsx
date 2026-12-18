@@ -333,11 +333,11 @@ export function ExpenseListPlanner({
               {categoryItems.map((item) => (
                 <motion.div
                   key={item.id}
-                  layout
+                  layout="position"
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, x: -12 }}
-                  transition={{ duration: 0.18 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                   className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#26262C] bg-[#0B0B0D]/80 px-4 py-3"
                 >
                   <div className="flex flex-col gap-1">

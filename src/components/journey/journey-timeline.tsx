@@ -62,11 +62,11 @@ export function JourneyTimeline({
           return (
             <motion.div
               key={seg.id}
-              layout
-              initial={{ opacity: 0, y: 10 }}
+              layout="position"
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, x: -16 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
               className="relative mb-4 last:mb-0"
             >
               {/* Timeline node */}

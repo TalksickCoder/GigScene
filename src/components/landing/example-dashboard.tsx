@@ -1,12 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowRight,
   CalendarClock,
   CheckCircle2,
+  ExternalLink,
   Info,
   ShieldAlert,
   Ticket,
@@ -31,6 +33,7 @@ import {
   getActiveSegments,
   sumTransportByAlternative,
 } from "@/engine";
+import { storageProvider } from "@/services/storage/localStorageProvider";
 import type { RouteAlternative, Trip } from "@/types/trip";
 
 const ROUTE_ALTERNATIVES: { value: RouteAlternative; label: string }[] = [
@@ -41,6 +44,7 @@ const ROUTE_ALTERNATIVES: { value: RouteAlternative; label: string }[] = [
 
 /** Interactive example budget dashboard on the Landing Page. */
 export function ExampleDashboard() {
+  const router = useRouter();
   const [selectedSampleId, setSelectedSampleId] = useState<string>(
     SAMPLE_TRIPS[0].id
   );
@@ -112,6 +116,11 @@ export function ExampleDashboard() {
   const isNear = summary.budgetAnalysis.status === "near_limit";
   const meterPct = Math.min(100, summary.budgetAnalysis.percentUsed);
 
+  const handleOpenInPlanner = async () => {
+    await storageProvider.saveTrip(activeTrip);
+    router.push(`/trips/${encodeURIComponent(activeTrip.id)}`);
+  };
+
   return (
     <section
       id="example-dashboard"
@@ -143,7 +152,7 @@ export function ExampleDashboard() {
                 </CardDescription>
               </div>
 
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {SAMPLE_TRIPS.map((trip) => (
                   <Button
                     key={trip.id}
@@ -156,6 +165,14 @@ export function ExampleDashboard() {
                     {trip.name}
                   </Button>
                 ))}
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={handleOpenInPlanner}
+                >
+                  Open in Planner
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </Button>
               </div>
             </div>
 
@@ -504,7 +521,7 @@ export function ExampleDashboard() {
       </motion.div>
 
       {/* Sticky mobile live total */}
-      <div className="sticky bottom-3 z-30 flex items-center justify-between rounded-2xl border border-[#26262C] bg-[#151519]/95 px-4 py-3 shadow-lg backdrop-blur-md sm:hidden">
+      <div className="sticky bottom-3 z-30 flex items-center justify-between rounded-2xl border border-white/[0.1] bg-[#151519]/80 px-4 py-3 shadow-lg backdrop-blur-xl sm:hidden">
         <div>
           <p className="text-[11px] text-[#9A9AA3]">Expected Total (Est.)</p>
           <p

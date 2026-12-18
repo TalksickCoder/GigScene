@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { TripWorkspace } from "@/components/planner/trip-workspace";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PageLoader } from "@/components/ui/page-loader";
 import { storageProvider } from "@/services/storage/localStorageProvider";
 import type { Trip } from "@/types/trip";
 
@@ -41,11 +42,7 @@ export function TripDetailClient({
   };
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-        <div className="h-44 animate-pulse rounded-[20px] border border-[#26262C] bg-[#151519]" />
-      </div>
-    );
+    return <PageLoader label="Loading your door-to-door planner..." />;
   }
 
   if (!trip) {

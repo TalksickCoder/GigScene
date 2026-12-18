@@ -250,7 +250,7 @@ export function TripSetupWizard() {
       </AnimatePresence>
 
       {/* Sticky Mobile Summary Bar */}
-      <div className="sticky bottom-3 z-30 flex items-center justify-between rounded-2xl border border-[#26262C] bg-[#151519]/95 px-4 py-3 shadow-lg backdrop-blur-md sm:hidden">
+      <div className="sticky bottom-3 z-30 flex items-center justify-between rounded-2xl border border-white/[0.1] bg-[#151519]/80 px-4 py-3 shadow-lg backdrop-blur-xl sm:hidden">
         <div>
           <p className="text-[11px] text-[#9A9AA3]">
             {selectedExp.label} · Target Budget

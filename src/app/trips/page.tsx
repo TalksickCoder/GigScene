@@ -15,6 +15,7 @@ import {
 import { Navbar } from "@/components/layout/navbar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { PageLoader } from "@/components/ui/page-loader";
 import {
   Card,
   CardContent,
@@ -84,14 +85,7 @@ export default function TripsPage() {
         </div>
 
         {loading ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {[1, 2].map((n) => (
-              <div
-                key={n}
-                className="h-48 animate-pulse rounded-[20px] border border-[#26262C] bg-[#151519]"
-              />
-            ))}
-          </div>
+          <PageLoader label="Loading your saved trips..." />
         ) : trips.length === 0 ? (
           <Card className="p-8 text-center">
             <div className="mx-auto flex max-w-md flex-col items-center gap-4">

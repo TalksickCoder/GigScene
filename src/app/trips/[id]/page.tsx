@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { TripDetailClient } from "@/components/journey/trip-detail-client";
 import { Navbar } from "@/components/layout/navbar";
+import { PageLoader } from "@/components/ui/page-loader";
 
 export default function TripDetailPage({
   params,
@@ -12,11 +13,7 @@ export default function TripDetailPage({
       <Navbar />
       <main>
         <Suspense
-          fallback={
-            <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-              <div className="h-44 animate-pulse rounded-[20px] border border-[#26262C] bg-[#151519]" />
-            </div>
-          }
+          fallback={<PageLoader label="Loading your door-to-door planner..." />}
         >
           <TripDetailClient params={params} />
         </Suspense>
