@@ -9,21 +9,10 @@ function NavLinks() {
   const pathname = usePathname();
   const isTrips = pathname?.startsWith("/trips");
   const isPlan = pathname === "/plan";
-  const isWelcome = pathname === "/welcome";
   const isLogin = pathname === "/login";
 
   return (
-    <nav className="flex items-center gap-2.5 sm:gap-5">
-      <Link
-        href="/welcome"
-        className={`hidden text-sm transition-colors sm:inline ${
-          isWelcome
-            ? "font-medium text-[#C6FF3D]"
-            : "text-[#9A9AA3] hover:text-[#F4F4EF]"
-        }`}
-      >
-        Guide
-      </Link>
+    <nav className="flex items-center gap-3 sm:gap-5">
       <Link
         href="/trips"
         className={`text-sm transition-colors ${
@@ -43,7 +32,7 @@ function NavLinks() {
         }`}
       >
         <User className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">Sign in</span>
+        <span className="hidden sm:inline">Profile</span>
       </Link>
       <Link
         href="/plan"
@@ -61,13 +50,7 @@ function NavLinks() {
 
 function NavLinksFallback() {
   return (
-    <nav className="flex items-center gap-2.5 sm:gap-5">
-      <Link
-        href="/welcome"
-        className="hidden text-sm text-[#9A9AA3] transition-colors hover:text-[#F4F4EF] sm:inline"
-      >
-        Guide
-      </Link>
+    <nav className="flex items-center gap-3 sm:gap-5">
       <Link
         href="/trips"
         className="text-sm text-[#9A9AA3] transition-colors hover:text-[#F4F4EF]"
@@ -79,7 +62,7 @@ function NavLinksFallback() {
         className="inline-flex items-center gap-1 text-sm text-[#9A9AA3] transition-colors hover:text-[#F4F4EF]"
       >
         <User className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">Sign in</span>
+        <span className="hidden sm:inline">Profile</span>
       </Link>
       <Link
         href="/plan"
@@ -91,7 +74,7 @@ function NavLinksFallback() {
   );
 }
 
-/** Top navigation bar for GigScene with subtle glassmorphism and active route state. */
+/** Top navigation bar for GigScene with subtle glassmorphism and minimal links. */
 export function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0B0B0D]/70 backdrop-blur-xl">

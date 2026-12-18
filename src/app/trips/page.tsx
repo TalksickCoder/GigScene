@@ -122,15 +122,11 @@ export default function TripsPage() {
                 >
                   <Link href={tripHref} className="block flex-1">
                     <CardHeader className="gap-2">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <Badge variant="neutral">
-                            {EXPERIENCE_LABELS[trip.experienceType]}
-                          </Badge>
-                          {trip.isSample && (
-                            <Badge variant="neutral">Sample Estimate</Badge>
-                          )}
-                        </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-medium text-[#9A9AA3]">
+                          {EXPERIENCE_LABELS[trip.experienceType]}
+                          {trip.isSample ? " · Sample" : ""}
+                        </span>
                         <Badge variant={isOver ? "coral" : "lime"}>
                           {summary.budgetAnalysis.label}
                         </Badge>

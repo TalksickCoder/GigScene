@@ -54,6 +54,7 @@ export function saveUserProfile(patch: Partial<UserProfile>): UserProfile {
   };
   if (isBrowser()) {
     window.localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+    notifyProfileUpdated();
   }
   return next;
 }
@@ -62,4 +63,23 @@ export function clearAllLocalData(): void {
   if (!isBrowser()) return;
   window.localStorage.removeItem(PROFILE_KEY);
   window.localStorage.removeItem(TRIPS_KEY);
+  notifyProfileUpdated();
+}
+
+/** Subscribe helper for React useSyncExternalStore without hydration mismatch. */
+export function subscribeProfileStorage(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => callback();
+  window.addEventListener("storage", handler);
+  window.addEventListener("gigscene-profile-updated", handler);
+  return () => {
+    window.removeEventListener("storage", handler);
+    window.removeEventListener("gigscene-profile-updated", handler);
+  };
+}
+
+export function notifyProfileUpdated(): void {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event("gigscene-profile-updated"));
+  }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowDown,
@@ -8,10 +9,10 @@ import {
   Clock,
   Copy,
   GitBranchPlus,
+  MoreHorizontal,
   Pencil,
   Trash2,
 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/engine";
 import type { CurrencyCode, Segment } from "@/types/trip";
 import {
@@ -29,7 +30,7 @@ interface JourneyTimelineProps {
   onAddTransferAfter: (segment: Segment) => void;
 }
 
-/** Visual animated door-to-door timeline for segments in one direction. */
+/** Clean, low-clutter animated door-to-door timeline for journey legs. */
 export function JourneyTimeline({
   segments,
   currency,
@@ -39,6 +40,8 @@ export function JourneyTimeline({
   onDuplicate,
   onAddTransferAfter,
 }: JourneyTimelineProps) {
+  const [expandedMenuId, setExpandedMenuId] = useState<string | null>(null);
+
   if (segments.length === 0) {
     return null;
   }
@@ -49,7 +52,7 @@ export function JourneyTimeline({
       <motion.div
         initial={{ scaleY: 0 }}
         animate={{ scaleY: 1 }}
-        transition={{ duration: 0.35, ease: "easeOut" }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         style={{ originY: 0 }}
         className="absolute top-3 bottom-3 left-2.5 w-0.5 bg-[#26262C] sm:left-3.5"
       />
@@ -58,6 +61,7 @@ export function JourneyTimeline({
         {segments.map((seg, index) => {
           const modeInfo = getTransportModeInfo(seg.mode);
           const ModeIcon = modeInfo.icon;
+          const menuOpen = expandedMenuId === seg.id;
 
           return (
             <motion.div
@@ -67,30 +71,28 @@ export function JourneyTimeline({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, x: -16 }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="relative mb-4 last:mb-0"
+              className="relative mb-3.5 last:mb-0"
             >
               {/* Timeline node */}
               <span className="absolute top-5 -left-6 flex h-5 w-5 items-center justify-center rounded-full border border-[#C6FF3D] bg-[#0B0B0D] text-[10px] font-bold text-[#C6FF3D] sm:-left-8">
                 {index + 1}
               </span>
 
-              <div className="rounded-[20px] border border-[#26262C] bg-[#151519] p-4 transition-colors hover:border-[#3A3A44]">
-                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
+              <div className="rounded-[20px] border border-white/[0.08] bg-[#151519]/75 p-4 backdrop-blur-md transition-colors hover:border-white/[0.16]">
+                <div className="flex flex-col justify-between gap-2.5 sm:flex-row sm:items-start">
                   <div className="flex flex-col gap-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0B0B0D] px-2.5 py-1 text-xs font-medium text-[#C6FF3D]">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#9A9AA3]">
+                      <span className="inline-flex items-center gap-1.5 font-medium text-[#C6FF3D]">
                         <ModeIcon className="h-3.5 w-3.5" />
                         {modeInfo.label}
                       </span>
-                      <Badge variant="neutral">
-                        {PRICE_SOURCE_LABELS[seg.priceSource]}
-                      </Badge>
+                      <span>· {seg.durationMins}m</span>
                       {seg.waitingMins > 0 && (
-                        <span className="inline-flex items-center gap-1 text-[11px] text-[#9A9AA3]">
-                          <Clock className="h-3 w-3" />
-                          {seg.waitingMins}m wait
+                        <span className="inline-flex items-center gap-1">
+                          · <Clock className="h-3 w-3" /> {seg.waitingMins}m wait
                         </span>
                       )}
+                      <span>· {PRICE_SOURCE_LABELS[seg.priceSource]}</span>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5 text-sm font-semibold text-[#F4F4EF] sm:text-base">
@@ -99,43 +101,36 @@ export function JourneyTimeline({
                       <span>{seg.to}</span>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#9A9AA3]">
-                      {(seg.departureTime || seg.arrivalTime) && (
-                        <span>
-                          {seg.departureTime || "--:--"} →{" "}
-                          {seg.arrivalTime || "--:--"}
-                        </span>
-                      )}
-                      <span>{seg.durationMins} mins travel</span>
-                      {seg.distanceKm !== undefined && seg.distanceKm > 0 && (
-                        <span>{seg.distanceKm} km</span>
-                      )}
-                      {seg.notes && (
-                        <span className="text-[#F4F4EF]/80">· {seg.notes}</span>
-                      )}
-                    </div>
+                    {(seg.departureTime || seg.arrivalTime || seg.notes) && (
+                      <p className="text-xs text-[#9A9AA3]">
+                        {(seg.departureTime || seg.arrivalTime) &&
+                          `${seg.departureTime || "--:--"} → ${seg.arrivalTime || "--:--"}`}
+                        {(seg.departureTime || seg.arrivalTime) && seg.notes
+                          ? " · "
+                          : ""}
+                        {seg.notes}
+                      </p>
+                    )}
                   </div>
 
-                  <div className="flex items-center justify-between gap-3 sm:flex-col sm:items-end">
-                    <div className="text-left sm:text-right">
-                      <p className="font-display tabular-nums text-xl font-bold text-[#C6FF3D]">
-                        {formatCurrency(seg.estimatedFare, currency)}
+                  <div className="text-left sm:text-right">
+                    <p className="font-display tabular-nums text-xl font-bold text-[#C6FF3D]">
+                      {formatCurrency(seg.estimatedFare, currency)}
+                    </p>
+                    {seg.actualFare !== undefined && (
+                      <p className="text-[11px] text-[#9A9AA3]">
+                        Actual: {formatCurrency(seg.actualFare, currency)}
                       </p>
-                      {seg.actualFare !== undefined && (
-                        <p className="text-[11px] text-[#9A9AA3]">
-                          Actual: {formatCurrency(seg.actualFare, currency)}
-                        </p>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Segment Action Bar */}
-                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[#26262C] pt-3">
+                {/* Clean Segment Action Bar */}
+                <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-white/[0.06] pt-2.5">
                   <button
                     type="button"
                     onClick={() => onEdit(seg)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#0B0B0D] px-2.5 py-1 text-xs text-[#F4F4EF] hover:text-[#C6FF3D] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs text-[#F4F4EF] hover:bg-white/[0.06] hover:text-[#C6FF3D] cursor-pointer"
                   >
                     <Pencil className="h-3 w-3" />
                     Edit
@@ -144,42 +139,63 @@ export function JourneyTimeline({
                     type="button"
                     disabled={index === 0}
                     onClick={() => onMove(index, -1)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#0B0B0D] px-2.5 py-1 text-xs text-[#9A9AA3] hover:text-[#F4F4EF] disabled:opacity-35 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-[#9A9AA3] hover:bg-white/[0.06] hover:text-[#F4F4EF] disabled:opacity-30 cursor-pointer"
                     aria-label="Move up"
                   >
                     <ArrowUp className="h-3 w-3" />
-                    Up
                   </button>
                   <button
                     type="button"
                     disabled={index === segments.length - 1}
                     onClick={() => onMove(index, 1)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#0B0B0D] px-2.5 py-1 text-xs text-[#9A9AA3] hover:text-[#F4F4EF] disabled:opacity-35 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs text-[#9A9AA3] hover:bg-white/[0.06] hover:text-[#F4F4EF] disabled:opacity-30 cursor-pointer"
                     aria-label="Move down"
                   >
                     <ArrowDown className="h-3 w-3" />
-                    Down
                   </button>
                   <button
                     type="button"
-                    onClick={() => onDuplicate(seg)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#0B0B0D] px-2.5 py-1 text-xs text-[#9A9AA3] hover:text-[#F4F4EF] cursor-pointer"
+                    onClick={() =>
+                      setExpandedMenuId(menuOpen ? null : seg.id)
+                    }
+                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs text-[#9A9AA3] hover:bg-white/[0.06] hover:text-[#F4F4EF] cursor-pointer"
+                    aria-label="More leg actions"
                   >
-                    <Copy className="h-3 w-3" />
-                    Duplicate
+                    <MoreHorizontal className="h-3.5 w-3.5" />
+                    More
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onAddTransferAfter(seg)}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#0B0B0D] px-2.5 py-1 text-xs text-[#C6FF3D] hover:brightness-110 cursor-pointer"
-                  >
-                    <GitBranchPlus className="h-3 w-3" />
-                    Add Transfer
-                  </button>
+
+                  {menuOpen && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setExpandedMenuId(null);
+                          onDuplicate(seg);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-[#F4F4EF] hover:text-[#C6FF3D] cursor-pointer"
+                      >
+                        <Copy className="h-3 w-3" />
+                        Duplicate
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setExpandedMenuId(null);
+                          onAddTransferAfter(seg);
+                        }}
+                        className="inline-flex items-center gap-1 rounded-full bg-white/[0.06] px-2.5 py-1 text-xs text-[#C6FF3D] cursor-pointer"
+                      >
+                        <GitBranchPlus className="h-3 w-3" />
+                        Add Transfer
+                      </button>
+                    </>
+                  )}
+
                   <button
                     type="button"
                     onClick={() => onDelete(seg.id)}
-                    className="ml-auto inline-flex items-center gap-1 rounded-full bg-[#FF6B5E]/10 px-2.5 py-1 text-xs text-[#FF6B5E] hover:bg-[#FF6B5E]/20 cursor-pointer"
+                    className="ml-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs text-[#FF6B5E] hover:bg-[#FF6B5E]/15 cursor-pointer"
                   >
                     <Trash2 className="h-3 w-3" />
                     Delete

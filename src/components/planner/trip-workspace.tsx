@@ -218,12 +218,9 @@ export function TripWorkspace({
             {savedJustNow && (
               <Badge variant="lime">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Saved locally
+                Saved
               </Badge>
             )}
-            <Badge variant="neutral">
-              {EXPERIENCE_LABELS[trip.experienceType]}
-            </Badge>
             <Badge variant={isOver ? "coral" : "lime"}>
               {summary.budgetAnalysis.label}
             </Badge>
@@ -250,8 +247,9 @@ export function TripWorkspace({
                   </button>
                 </div>
                 <p className="text-xs text-[#9A9AA3] sm:text-sm">
-                  {trip.startLocation} → {trip.venueName} · {trip.tripDate} ·{" "}
-                  {trip.participantCount} person(s)
+                  {EXPERIENCE_LABELS[trip.experienceType]} · {trip.startLocation}{" "}
+                  → {trip.venueName} · {trip.tripDate} · {trip.participantCount}{" "}
+                  person(s)
                 </p>
               </div>
 

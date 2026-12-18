@@ -76,8 +76,13 @@ const QUICK_EXPERIENCES: { value: ExperienceType; label: string }[] = [
 const BUDGET_CHIPS = [1500, 3000, 5000, 8000];
 const CURRENCIES: CurrencyCode[] = ["INR", "USD", "EUR", "GBP"];
 
+interface WelcomeFlowProps {
+  onComplete?: () => void;
+  onSkipToHome?: () => void;
+}
+
 /** Neat 3-step Welcome + Interactive Walkthrough + Default Preferences onboarding flow. */
-export function WelcomeFlow() {
+export function WelcomeFlow({ onComplete, onSkipToHome }: WelcomeFlowProps = {}) {
   const router = useRouter();
   const [slide, setSlide] = useState<1 | 2 | 3>(1);
   const [direction, setDirection] = useState<1 | -1>(1);
@@ -125,7 +130,20 @@ export function WelcomeFlow() {
       favoriteExperience,
       onboardingCompleted: true,
     });
-    router.push("/plan");
+    if (onComplete) {
+      onComplete();
+    } else {
+      router.push("/plan");
+    }
+  };
+
+  const handleSkip = () => {
+    saveUserProfile({ onboardingCompleted: true });
+    if (onSkipToHome) {
+      onSkipToHome();
+    } else {
+      router.push("/trips");
+    }
   };
 
   const activeTour = TOUR_STEPS[activeTourIndex];
@@ -140,19 +158,20 @@ export function WelcomeFlow() {
             <Sparkles className="h-3.5 w-3.5" />
             Welcome Walkthrough · Step {slide} of 3
           </Badge>
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-4 text-xs">
             <Link
               href="/login"
               className="text-[#9A9AA3] transition-colors hover:text-[#F4F4EF]"
             >
-              Sign in / Profile
+              Sign in
             </Link>
-            <Link
-              href="/trips"
-              className="text-[#C6FF3D] hover:underline"
+            <button
+              type="button"
+              onClick={handleSkip}
+              className="text-[#C6FF3D] hover:underline cursor-pointer"
             >
-              Skip to Sample Trips
-            </Link>
+              Skip to Home
+            </button>
           </div>
         </div>
 

@@ -500,26 +500,18 @@ export function JourneyPlanner({
 
       {/* 1-Tap Quick-Add Bar */}
       {editor.mode === "closed" && (
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#26262C] bg-[#151519]/80 px-4 py-3">
-          <span className="text-xs font-medium text-[#9A9AA3]">
-            1-Tap Quick Add:
-          </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs text-[#9A9AA3]">Quick add:</span>
           {[
             { label: "Auto", mode: "auto" as const, fare: 80, mins: 15 },
-            { label: "City Bus", mode: "bus" as const, fare: 25, mins: 30 },
+            { label: "Bus", mode: "bus" as const, fare: 25, mins: 30 },
             {
-              label: "Metro/Local",
-              mode: "metro" as const,
-              fare: 20,
-              mins: 20,
-            },
-            {
-              label: "Train",
+              label: "Train / Metro",
               mode: "intercity_train" as const,
               fare: 150,
               mins: 90,
             },
-            { label: "Uber/Ola", mode: "taxi" as const, fare: 350, mins: 25 },
+            { label: "Uber / Ola", mode: "taxi" as const, fare: 350, mins: 25 },
           ].map((q) => (
             <button
               key={q.label}
@@ -527,7 +519,7 @@ export function JourneyPlanner({
               onClick={() =>
                 quickAddPresetLeg(q.label, q.mode, q.fare, q.mins)
               }
-              className="rounded-full border border-[#26262C] bg-[#0B0B0D] px-3 py-1 text-xs text-[#F4F4EF] transition-colors hover:border-[#C6FF3D] hover:text-[#C6FF3D] cursor-pointer"
+              className="rounded-full border border-white/[0.1] bg-[#151519]/75 px-3 py-1 text-xs text-[#F4F4EF] transition-colors hover:border-[#C6FF3D] hover:text-[#C6FF3D] cursor-pointer"
             >
               + {q.label} ({formatCurrency(q.fare, trip.currency)})
             </button>

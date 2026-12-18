@@ -2,40 +2,39 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowDown, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-/** Landing page hero with primary headline, subtitle, and working anchor CTAs. */
-export function HeroSection() {
+interface HeroSectionProps {
+  onReplayWelcome?: () => void;
+}
+
+/** Calm, uncluttered landing hero with primary headline and 2 clear actions. */
+export function HeroSection({ onReplayWelcome }: HeroSectionProps) {
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
   return (
-    <section className="relative overflow-hidden pt-12 pb-10 sm:pt-20 sm:pb-14">
-      <div className="mx-auto flex max-w-5xl flex-col items-start gap-6 px-4 sm:px-6">
+    <section className="pt-12 pb-8 sm:pt-20 sm:pb-12">
+      <div className="mx-auto flex max-w-5xl flex-col items-start gap-5 px-4 sm:px-6">
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="flex flex-wrap items-center gap-2"
+          transition={{ duration: 0.28 }}
         >
           <Badge variant="lime">
             <Sparkles className="h-3.5 w-3.5" />
-            Door-to-Door Experience Budgeting
-          </Badge>
-          <Badge variant="neutral">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#C6FF3D]" />
-            Built for concerts, fests & weekend trips
+            Door-to-Door Experience Budget Planner
           </Badge>
         </motion.div>
 
         <motion.h1
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.05 }}
+          transition={{ duration: 0.32, delay: 0.04 }}
           className="font-display max-w-3xl text-4xl font-bold tracking-tight text-[#F4F4EF] sm:text-6xl sm:leading-[1.06]"
         >
           Plan the experience.{" "}
@@ -43,20 +42,19 @@ export function HeroSection() {
         </motion.h1>
 
         <motion.p
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.1 }}
-          className="max-w-2xl text-base leading-relaxed text-[#9A9AA3] sm:text-lg"
+          transition={{ duration: 0.32, delay: 0.08 }}
+          className="max-w-xl text-base leading-relaxed text-[#9A9AA3] sm:text-lg"
         >
-          Tickets are never the full story. GigScene prices every leg from
-          leaving home to getting back safely — auto, bus, train, food,
-          impulse buffer, and late-night return — before you step out.
+          See the true cost of going out — transport both ways, tickets, food,
+          and a safe ride home — before you leave your door.
         </motion.p>
 
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35, delay: 0.15 }}
+          transition={{ duration: 0.32, delay: 0.12 }}
           className="flex flex-col gap-3 pt-1"
         >
           <div className="flex flex-wrap items-center gap-3">
@@ -75,12 +73,22 @@ export function HeroSection() {
               <ArrowDown className="h-4 w-4" />
             </Button>
           </div>
-          <Link
-            href="/welcome"
-            className="w-fit text-xs text-[#9A9AA3] transition-colors hover:text-[#C6FF3D]"
-          >
-            New to GigScene? Take the 30-sec onboarding walkthrough →
-          </Link>
+          {onReplayWelcome ? (
+            <button
+              type="button"
+              onClick={onReplayWelcome}
+              className="w-fit text-xs text-[#9A9AA3] transition-colors hover:text-[#C6FF3D] cursor-pointer"
+            >
+              Replay welcome walkthrough →
+            </button>
+          ) : (
+            <Link
+              href="/welcome"
+              className="w-fit text-xs text-[#9A9AA3] transition-colors hover:text-[#C6FF3D]"
+            >
+              Replay welcome walkthrough →
+            </Link>
+          )}
         </motion.div>
       </div>
     </section>
